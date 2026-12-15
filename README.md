@@ -31,7 +31,7 @@ Today it reads an app's accessibility tree and decides whether what you said is 
 | **Observation** - walk an app's accessibility tree into an indexed element table | **done** | On 2026-09-20, the element tables matched the reference for four apps (Finder, Terminal, PI-Desktop, Notes), measured with `scripts/parity --live`; your results may differ. |
 | **Parity harness** - prove the port matches the reference | **done** | `scripts/parity --capture/--check/--live`; the specification is pinned by hash in `reference/PINNED.json` |
 | **Settings** - one file, one command, one menu | **done** | `jev-config`, `jev-config doctor` |
-| **Voice hook** - decide command vs dictation, then act or type | **done, in daily use** | `crates/jev-voice` classifies transcripts and forwards commands or dictation via `scripts/voice-hook` |
+| **Voice hook** - classify transcript, then forward commands to your configured driver or paste dictation | **done, in daily use** | `crates/jev-voice` decides command vs dictation; `scripts/voice-hook` pastes dictation or spawns the configured external driver (not `crates/jev-ax`) |
 | **Execution** - press, write, type into the chosen element | **not yet (T6)** | the walk can observe but not act |
 | **CLI** - `jev-use-rs --table --app <App>` | **not yet (T7)** | until then the walk is driven through `crates/jev-ax/examples/walk.rs`, which prints the reference's JSON shape |
 | **App UI** - the glass pill | **not yet (T12)** | blocked on execution, because it needs a real action to display |
@@ -111,7 +111,7 @@ python3 scripts/standard-sync --check   # is every copy identical?
 ```
 crates/jev-ax/       the accessibility layer: walk.rs (done), execute.rs (T6), attrs.rs, app.rs
 crates/jev-config/   one settings file, the menu, and doctor
-crates/jev-voice/    the hook: decide() is pure, main.rs acts
+crates/jev-voice/    the hook: decide() is pure, main.rs pastes dictation or spawns the configured external driver
 scripts/             parity, repo-check, standard-sync, voice-hook, usage-check, install-voice-hook.sh
 reference/           the pinned specification, its vendored copy, and parity fixtures
 docs/                prd, architecture, rules, design, tasks, memory, handoff, repo-playbook.html
@@ -233,8 +233,8 @@ To avoid any confusion about what is official:
 - **`browser-use/jev-ultrafast`** is the upstream project this repo's browser counterpart
   comes from. The decision layer is **imported from it, never modified**. This repo is
   not an official Browser Use or TypeSafe project.
-- **What is ours** is `crates/jev-ax`: the macOS Accessibility observation and execution
-  layer, written in Rust, shaped so that decision layer can drive the desktop instead of
-  a browser.
+- **What is ours** is `crates/jev-ax`: the macOS Accessibility observation layer
+  (element execution is planned in T6), written in Rust, shaped so that decision layer can
+  drive the desktop instead of a browser once execution is implemented.
 
 Product names and trademarks mentioned here belong to their owners. They are used to describe compatibility or origin only. No affiliation or endorsement is implied.
