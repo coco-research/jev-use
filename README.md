@@ -4,16 +4,15 @@
 
 # jev-use
 
-**Speak a goal. The Mac does it.**
+**A voice-driven control layer for macOS, in pre-alpha.**
 
-A voice-driven control layer for macOS: it observes the screen through the accessibility
-tree and drives it, with everything running locally.
+Today it reads an app's accessibility tree and decides whether what you said is a command or dictation. It does not yet press, type or click for you; execution is next. The accessibility layer (`crates/jev-ax`) makes no network calls.
 
 `product source · pre-alpha · no release yet`
 
 ![license](https://img.shields.io/badge/license-Apache--2.0-5b6169?labelColor=0a0a0a&style=flat-square)
 ![status](https://img.shields.io/badge/status-pre--alpha-5b6169?labelColor=0a0a0a&style=flat-square)
-![parity](https://img.shields.io/badge/accessibility%20port-at%20parity-5b6169?labelColor=0a0a0a&style=flat-square)
+![parity](https://img.shields.io/badge/accessibility%20port-matches%20the%20reference%20on%204%20tested%20apps-5b6169?labelColor=0a0a0a&style=flat-square)
 
 </div>
 
@@ -29,10 +28,10 @@ tree and drives it, with everything running locally.
 
 | Piece | State | Evidence |
 | --- | --- | --- |
-| **Observation** - walk an app's accessibility tree into an indexed element table | **done** | at parity with the reference on four apps: Finder 12/12 elements, Terminal 13/13, PI-Desktop 10/10 (Electron), Notes 8/8, with identical fingerprints. Reproduce: `scripts/parity --live <app>` |
+| **Observation** - walk an app's accessibility tree into an indexed element table | **done** | On 2026-09-20, the element tables matched the reference for four apps (Finder, Terminal, PI-Desktop, Notes), measured with `scripts/parity --live`; your results may differ. |
 | **Parity harness** - prove the port matches the reference | **done** | `scripts/parity --capture/--check/--live`; the specification is pinned by hash in `reference/PINNED.json` |
 | **Settings** - one file, one command, one menu | **done** | `jev-config`, `jev-config doctor` |
-| **Voice hook** - decide command vs dictation, then act or type | **done, in daily use** | measured: 0.24-0.33 s to paste a dictation, 6-15 ms to hand a command off |
+| **Voice hook** - decide command vs dictation, then act or type | **done, in daily use** | `crates/jev-voice` classifies transcripts and forwards commands or dictation via `scripts/voice-hook` |
 | **Execution** - press, write, type into the chosen element | **not yet (T6)** | the walk can observe but not act |
 | **CLI** - `jev-use-rs --table --app <App>` | **not yet (T7)** | until then the walk is driven through `crates/jev-ax/examples/walk.rs`, which prints the reference's JSON shape |
 | **App UI** - the glass pill | **not yet (T12)** | blocked on execution, because it needs a real action to display |
@@ -237,3 +236,5 @@ To avoid any confusion about what is official:
 - **What is ours** is `crates/jev-ax`: the macOS Accessibility observation and execution
   layer, written in Rust, shaped so that decision layer can drive the desktop instead of
   a browser.
+
+Product names and trademarks mentioned here belong to their owners. They are used to describe compatibility or origin only. No affiliation or endorsement is implied.
