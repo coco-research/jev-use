@@ -28,10 +28,10 @@ Today it reads an app's accessibility tree and decides whether what you said is 
 
 | Piece | State | Evidence |
 | --- | --- | --- |
-| **Observation** - walk an app's accessibility tree into an indexed element table | **done** | On 2026-09-20, the element tables matched the reference for four apps (Finder, Terminal, PI-Desktop, Notes), measured with `scripts/parity --live`; your results may differ. |
+| **Observation** - walk an app's accessibility tree into an indexed element table | **done** | On 2026-09-20 (recorded in [`docs/memory.md`](docs/memory.md), D21), the element tables matched the reference for four apps (Finder, Terminal, PI-Desktop, Notes), measured with `scripts/parity --live`; your results may differ. |
 | **Parity harness** - prove the port matches the reference | **done** | `scripts/parity --capture/--check/--live`; the specification is pinned by hash in `reference/PINNED.json` |
 | **Settings** - one file, one command, one menu | **done** | `jev-config`, `jev-config doctor` |
-| **Voice hook** - classify transcript, then forward commands to your configured driver or paste dictation | **done, in daily use** | `crates/jev-voice` decides command vs dictation; `scripts/voice-hook` pastes dictation or spawns the configured external driver (not `crates/jev-ax`) |
+| **Voice hook** - classify transcript, then forward commands to your configured driver or paste dictation | **done, in daily use** | `scripts/voice-hook` wraps the `jev-voice-hook` binary (`crates/jev-voice`), which decides command vs dictation and then pastes dictation or spawns the configured external driver (not `crates/jev-ax`) |
 | **Execution** - press, write, type into the chosen element | **not yet (T6)** | the walk can observe but not act |
 | **CLI** - `jev-use-rs --table --app <App>` | **not yet (T7)** | until then the walk is driven through `crates/jev-ax/examples/walk.rs`, which prints the reference's JSON shape |
 | **App UI** - the glass pill | **not yet (T12)** | blocked on execution, because it needs a real action to display |
