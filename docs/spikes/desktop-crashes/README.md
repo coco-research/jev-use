@@ -3,8 +3,10 @@
 Kept here so the measurement can be repeated instead of believed, the same reason
 `docs/spikes/needle3/` exists.
 
-Written 2026-09-27. The findings are `docs/memory.md` **X7**. This directory holds the
-working patch and the two commands that prove it.
+Written 2026-09-27. The findings are `docs/memory.md` **X7**. This directory preserves the
+historical incident write-up and commands; the legacy Python patch file `select_value_fix.py`
+(SHA-256 `81d6c71d70a25136d5f95f3b0e6da49463dc89dd8eea9d6e1f1396ca05e2f80e`) has been retired
+from the repository.
 
 ## What was wrong
 
@@ -47,11 +49,13 @@ JEV_FIX_TRACE=1 jev-use "click the Applications item in the sidebar" --app Finde
 
 It completes, and it says the honest thing instead of raising.
 
-## What is here
+## Historical patch (retired)
 
-`select_value_fix.py` is the patch, dropped into `~/code/jev-computeruse/jev_desktop/` as
-`_select_value_fix.py` and imported from that package's `__init__.py`. Self-contained,
-env-gated, no dependency on anything in this repo.
+`select_value_fix.py` (retired; pre-removal SHA-256
+`81d6c71d70a25136d5f95f3b0e6da49463dc89dd8eea9d6e1f1396ca05e2f80e`) was the temporary Python
+patch dropped into `~/code/jev-computeruse/jev_desktop/` as `_select_value_fix.py` and
+imported from that package's `__init__.py`. Self-contained, env-gated, no dependency on
+anything in this repo. Recover from git history if ever needed for archival comparison.
 
 **The import order is load-bearing and was measured, not reasoned about.** It must come
 **after** `.agent` in `jev_desktop/__init__.py`, because `agent.py` stubs around
@@ -62,8 +66,8 @@ own import fails, `_patch` returns silently, and the result is the worst outcome
 ## Where the real fix goes
 
 Neither patch belongs in `jev-ultrafast`: it is `browser-use/jev-ultrafast`, third-party, with
-**READ**-only access, and it is the file `reference/PINNED.json` pins by **sha256** with
-`scripts/parity` checking both copies before it runs. Editing it would break the pin.
+**READ**-only access, and `reference/PINNED.json` records its pinned **sha256** provenance.
+Editing it would break the pin.
 
 Both real fixes are one line each, in files **this** repository owns or will own:
 
