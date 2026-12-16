@@ -1,0 +1,15 @@
+[package]
+name = "controls-engine"
+description = "Offline typed commands for a disposable in-memory fixture."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[[example]]
+name = "typed_fixture"
+test = true

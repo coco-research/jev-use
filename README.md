@@ -29,8 +29,8 @@ tree and drives it, with everything running locally.
 
 | Piece | State | Evidence |
 | --- | --- | --- |
-| **Observation** - walk an app's accessibility tree into an indexed element table | **done** | at parity with the reference on four apps: Finder 12/12 elements, Terminal 13/13, PI-Desktop 10/10 (Electron), Notes 8/8, with identical fingerprints. Reproduce: `scripts/parity --live <app>` |
-| **Parity harness** - prove the port matches the reference | **done** | `scripts/parity --capture/--check/--live`; the specification is pinned by hash in `reference/PINNED.json` |
+| **Observation** - walk an app's accessibility tree into an indexed element table | **done** | at parity with the pinned reference on four apps: Finder 12/12 elements, Terminal 13/13, PI-Desktop 10/10 (Electron), Notes 8/8, with identical fingerprints (`reference/PINNED.json` and `reference/fixtures/` preserve historical provenance) |
+| **Offline engine** - typed in-memory command plan and protected-action refusal | **in progress** | `crates/controls-engine` (`cargo test --locked --workspace`) |
 | **Settings** - one file, one command, one menu | **done** | `jev-config`, `jev-config doctor` |
 | **Voice hook** - decide command vs dictation, then act or type | **done, in daily use** | measured: 0.24-0.33 s to paste a dictation, 6-15 ms to hand a command off |
 | **Execution** - press, write, type into the chosen element | **not yet (T6)** | the walk can observe but not act |
@@ -45,18 +45,14 @@ Requires macOS 26 with a Rust toolchain, and your terminal needs the Accessibili
 (System Settings, Privacy and Security, Accessibility) for anything to see a screen.
 
 ```bash
-cargo test --workspace                              # 77 tests
+cargo test --locked --workspace                     # Rust workspace tests
 cargo run --example list_apps -p jev-ax             # the apps a walk can see
 cargo run --example walk -p jev-ax -- --app Finder --json   # one observation, as JSON
 ```
 
-To watch the parity harness compare this implementation against the reference it is ported
-from (needs `pyobjc`, and nothing else):
-
-```bash
-python3 scripts/parity --live Finder \
-  --port-cmd "cargo run --quiet --example walk -p jev-ax -- --app {app} --json"
-```
+The legacy Python parity harness (`scripts/parity`) and vendored `reference/vendor/ax.py` have
+been retired; `reference/PINNED.json` and `reference/fixtures/` preserve the historical
+specification digest and captured reference fixtures.
 
 ## How it works
 
@@ -110,11 +106,13 @@ python3 scripts/standard-sync --check   # is every copy identical?
 ## Layout
 
 ```
-crates/jev-ax/       the accessibility layer: walk.rs (done), execute.rs (T6), attrs.rs, app.rs
-crates/jev-config/   one settings file, the menu, and doctor
-crates/jev-voice/    the hook: decide() is pure, main.rs acts
-scripts/             parity, repo-check, standard-sync, voice-hook, usage-check, install-voice-hook.sh
-reference/           the pinned specification, its vendored copy, and parity fixtures
+crates/controls-engine/  typed offline command engine and fixture example
+crates/jev-ask/          bounded question queue and summary CLI
+crates/jev-ax/           the accessibility layer: walk.rs (done), execute.rs (T6), attrs.rs, app.rs
+crates/jev-config/       one settings file, the menu, and doctor
+crates/jev-voice/        the hook: decide() is pure, main.rs acts
+scripts/                 repo-check, standard-sync, voice-hook, usage-check, install-voice-hook.sh
+reference/               the pinned specification provenance (`PINNED.json`) and parity fixtures
 docs/                prd, architecture, rules, design, tasks, memory, handoff, repo-playbook.html
 docs/spikes/         time-boxed investigations, kept so their measurements can be repeated
 docs/readme/         README assets (Coco Research company mark)
@@ -126,9 +124,9 @@ docs/readme/         README assets (Coco Research company mark)
 ```bash
 export PATH="$HOME/.rustup/toolchains/stable-aarch64-apple-darwin/bin:$PATH"   # if cargo is not on your PATH
 cargo fmt --all
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace
+RUSTDOCFLAGS="-D warnings" cargo doc --locked --workspace --no-deps
 python3 scripts/repo-check
 ```
 
@@ -164,7 +162,6 @@ fresh install and asks for your keys instead of inheriting ours.
 
 | Script | What it does |
 | --- | --- |
-| `scripts/parity` | Runs the reference and the port on the same app and diffs the tables: `--capture`, `--check`, `--live`. Exit 0 same, 1 different, 2 could not run. |
 | `scripts/repo-check` | Audits a repo against the standing standard: required files, credentials, machine paths, docs. |
 | `scripts/standard-sync` | Keeps the playbook byte-identical in every repository, and refuses the two moves that corrupt it. |
 | `scripts/voice-hook` | The file CoCo Voice runs per transcript. Forwards it; all configuration is in the settings file. |

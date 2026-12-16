@@ -2,7 +2,8 @@
   "what": "The specification this repository ports. `crates/jev-ax` is a port of it, and rule R8 says parity with it is the specification, so its identity is recorded rather than assumed.",
 
   "specification": "$HOME/code/jev-computeruse/jev_desktop/ax.py",
-  "vendored": "reference/vendor/ax.py",
+  "vendored": null,
+  "vendored_retired": "reference/vendor/ax.py (removed; historical sha256 preserved below)",
 
   "sha256": "ecef65ff2ed12c9598a5a12379cc3c60756e004b2df1c7652ceab6425c3918fa",
   "bytes": 21269,
@@ -10,7 +11,7 @@
   "pinned": "2026-09-20",
 
   "under_version_control": false,
-  "why_vendored": "A specification outside version control is one `rm` away from unreproducible, and that directory has no .git. The vendored copy is byte-identical to the file above; the harness verifies both hashes before it runs anything.",
+  "why_vendored": "Historical provenance record: the vendored Python copy (`reference/vendor/ax.py`) and Python parity script (`scripts/parity`) were retired from this Rust workspace while preserving the pinned digest, metadata, and JSON fixtures under `reference/fixtures/`.",
 
   "measured_on": {
     "macOS": "26.5.2 (25F84)",
@@ -29,5 +30,5 @@
     "handling": "Preserved in the reference, never edited. The harness asserts the port reports exactly half and records `truncated` separately, so the divergence is visible in every diff rather than hidden by a matching counter."
   },
 
-  "how_to_verify": "python3 scripts/parity --check reference/fixtures/finder.json"
+  "how_to_verify": "cargo test --locked --workspace (legacy Python scripts/parity and reference/vendor/ax.py retired; historical fixtures in reference/fixtures/ and sha256 above preserved for provenance)"
 }

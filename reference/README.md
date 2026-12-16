@@ -7,7 +7,7 @@ porting from, plus the notes needed to trust it.
 
 | Thing | Path | Why it is not vendored |
 | --- | --- | --- |
-| Python desktop driver | `~/code/jev-computeruse/` | It is the *reference implementation*. The parity harness imports it by path and compares against a **pinned, vendored copy** (below), so the two cannot drift silently. |
+| Python desktop driver | `~/code/jev-computeruse/` | Historical *reference implementation* that `crates/jev-ax` was ported from. Its exact hash and metadata stay recorded in `reference/PINNED.json`. |
 | Jev decision layer | `~/code/jev-ultrafast/` | Upstream, kept pristine. Imported, never forked or modified. |
 | The CLI shipped today | `~/.local/bin/jev-use` | Installed artifact, not source. |
 
@@ -40,39 +40,23 @@ Recorded 2026-09-19 on this machine (M1, 16 GB, macOS 26.5.2):
 A future PR that changes these numbers is changing behaviour, and must say so.
 
 
-## The spec is pinned, and vendored (`PINNED.json`, `vendor/ax.py`)
+## Historical specification pin (`PINNED.json`)
 
-The reference lived in a directory with **no version control**, which makes it one `rm` away
-from unreproducible. So its identity is recorded and a copy is committed:
+The original reference lived in a directory with **no version control**, so its identity was recorded in `reference/PINNED.json`:
 
 ```
 sha256  ecef65ff2ed12c9598a5a12379cc3c60756e004b2df1c7652ceab6425c3918fa
 bytes   21269   (ax.py, mtime 2026-09-19 21:24:35)
 ```
 
-`reference/vendor/ax.py` is **byte-identical** to that file - verified with `cmp`, and every
-mode of the harness re-verifies both hashes before it observes anything. If the reference
-changes, the harness refuses to run and says *the specification moved* rather than reporting
-the port as broken. `PINNED.json` also records the pyobjc version, because observation
-behaviour depends on the binding and the binding is not in the script's hash.
+Both the vendored copy (`reference/vendor/ax.py`) and the legacy Python parity script (`scripts/parity`) have been retired from this repository. `reference/PINNED.json` and the JSON captures in `reference/fixtures/` remain committed for historical provenance, and golden-vector verification runs in Rust via `cargo test --locked --workspace`.
 
 ## The numbers above are evidence with a date, not targets
 
-Measured today, same machine, minutes apart, same app: Finder reported **12**, then **15**,
+Measured on 2026-09-19, same machine, minutes apart, same app: Finder reported **12**, then **15**,
 then **12** addressable elements. A window's selection and the frontmost window change what
-is on screen, so a count is a fact about a moment. That is why the harness compares against a
-**capture** that records its own state rather than against a number in a table.
-
-## `scripts/parity` - the three modes
-
-```
-scripts/parity --capture <app>     freeze what the reference sees, with its state
-scripts/parity --check <fixture>   re-observe and diff: did the screen or the spec change?
-scripts/parity --live <app>        reference vs port, back to back (needs T7's CLI)
-```
-
-Exit codes: `0` same, `1` different, `2` could not run. A skipped check never reports as a
-pass.
+is on screen, so a count is a fact about a moment. That is why the historical captures in
+`fixtures/` each record their own screen state rather than relying on a single table count.
 
 ### Fixtures in `fixtures/`
 

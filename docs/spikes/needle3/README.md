@@ -6,29 +6,24 @@
 **Answer:** not on the action path, on this registry, today. The finding is recorded as
 **X6** in `docs/memory.md`.
 
-This directory exists so the measurement can be repeated rather than believed. It is a
-record, not a maintained tool: nothing in the repo imports it and nothing runs it.
+This directory records the historical measurement and findings. It is not a maintained tool:
+nothing in the repo imports or runs it. The three legacy Python spike scripts were retired from
+the repository while preserving their exact pre-removal SHA-256 provenance below.
 
-## What is here
+## Historical scripts (retired)
 
-| File | What it is |
-| --- | --- |
-| `registry.py` | Our 22 capabilities, expressed as Needle tools the way its tool guide asks for: one tool per action, names users say, formats in descriptions, and three deliberately confusable pairs (`switch_to_app` / `open_app`, `take_note` / `search_notes`, `search_web` / `search_notes`) |
-| `eval_main.py` | The measurement: a **fresh agent per utterance**, three separately scored sets (intent, dictation, out-of-scope), a confidence threshold sweep, and a 40-line keyword matcher as the baseline |
-| `eval_edge.py` | Determinism (same input three times) and the trigger-prefix case, which is how our voice hook would actually call it |
+| File | Pre-removal SHA-256 | What it measured |
+| --- | --- | --- |
+| `registry.py` (retired) | `cf6e1dd00c5c3b417ee4100cd33d73374c82b0df01ed17d71560d7976ba6c28f` | Our 22 capabilities, expressed as Needle tools the way its tool guide asks for: one tool per action, names users say, formats in descriptions, and three deliberately confusable pairs (`switch_to_app` / `open_app`, `take_note` / `search_notes`, `search_web` / `search_notes`) |
+| `eval_main.py` (retired) | `692d45aa311b9553f4597dc3fbbd3ac718695d386756c717075d961b3b3b4358` | The measurement: a **fresh agent per utterance**, three separately scored sets (intent, dictation, out-of-scope), a confidence threshold sweep, and a 40-line keyword matcher as the baseline |
+| `eval_edge.py` (retired) | `a66eb3edc1091b38912dc7284c79b45109eba3bd1db352d132b59ec8ab25c297` | Determinism (same input three times) and the trigger-prefix case, which is how our voice hook would actually call it |
 
-## How to run it
+## How it was run (historical)
 
-```sh
-python3 -m venv /tmp/needle-venv
-/tmp/needle-venv/bin/pip install cactus-needle      # 3.0.3 at the time; pin it
-cd docs/spikes/needle3
-/tmp/needle-venv/bin/python eval_main.py
-/tmp/needle-venv/bin/python eval_edge.py
-```
-
-Telemetry is on by default in their binary. Both scripts set `NEEDLE_TELEMETRY=0` and
-`DO_NOT_TRACK=1` before importing, so the run is offline in that sense.
+The retired scripts were originally executed against `cactus-needle` 3.0.3 with
+`NEEDLE_TELEMETRY=0` and `DO_NOT_TRACK=1` set before importing so the run stayed offline.
+The files are no longer checked in; recover them from git history at commit `d74d94d3` on `main` if
+an archival re-run is ever needed.
 
 ## What it found, in one line each
 
